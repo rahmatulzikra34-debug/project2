@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengatur Keuangan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav">
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Input</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="riwayat.html" class="nav-link">Riwayat</a>
+    </div>
+    <button class="dark-toggle" onclick="toggleDark()">🌙 Dark</button>
+  </nav>
+
+  <div class="card">
+    <div class="page-header">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#F06292" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="#F06292" stroke-width="1.5" stroke-linecap="round"/><path d="M8 14h2m2 0h4" stroke="#FFB3D6" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <h1 class="page-title">Pengatur Keuangan</h1>
+      <p class="page-subtitle">Catat pemasukanmu hari ini</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Uang Masuk</label>
+      <div class="input-wrap">
+        <span class="input-prefix">Rp</span>
+        <input type="number" id="masuk" placeholder="0" min="0">
+      </div>
+    </div>
+
+    <div class="section-head">Pengeluaran</div>
+
+    <div class="expense-grid">
+      <div class="expense-item">
+        <label>Makan</label>
+        <div class="input-wrap">
+          <span class="input-prefix">Rp</span>
+          <input type="number" id="makan" value="0" min="0">
+        </div>
+      </div>
+      <div class="expense-item">
+        <label>Jajan</label>
+        <div class="input-wrap">
+          <span class="input-prefix">Rp</span>
+          <input type="number" id="jajan" value="0" min="0">
+        </div>
+      </div>
+      <div class="expense-item">
+        <label>Transport</label>
+        <div class="input-wrap">
+          <span class="input-prefix">Rp</span>
+          <input type="number" id="transport" value="0" min="0">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="hitung()">Hitung Sekarang →</button>
+  </div>
+</div>
+
+<script>
+if(localStorage.getItem('dark')==='1') document.body.classList.add('dark');
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('dark', document.body.classList.contains('dark')?'1':'0');
+}
+function hitung(){
+  const masuk=parseFloat(document.getElementById('masuk').value)||0;
+  if(!masuk){alert('Masukkan uang masuk dulu ya!');return;}
+  const makan=parseFloat(document.getElementById('makan').value)||0;
+  const jajan=parseFloat(document.getElementById('jajan').value)||0;
+  const transport=parseFloat(document.getElementById('transport').value)||0;
+  const now=new Date();
+  const entry={tanggal:now.toISOString().split('T')[0],bulan:now.toISOString().substring(0,7),masuk,makan,jajan,transport,total:makan+jajan+transport};
+  const data=JSON.parse(localStorage.getItem('data_keuangan')||'[]');
+  data.push(entry);
+  localStorage.setItem('data_keuangan',JSON.stringify(data));
+  localStorage.setItem('hasil_terakhir',JSON.stringify(entry));
+  window.location.href='proses.html';
+}
+</script>
+</body>
+</html>

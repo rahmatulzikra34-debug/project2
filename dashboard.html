@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Keuangan</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav">
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Input</a>
+      <a href="dashboard.html" class="nav-link active">Dashboard</a>
+      <a href="riwayat.html" class="nav-link">Riwayat</a>
+    </div>
+    <button class="dark-toggle" onclick="toggleDark()">🌙 Dark</button>
+  </nav>
+
+  <div class="card">
+    <div class="page-header">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10l8-6 8 6v10" stroke="#F06292" stroke-width="1.5" stroke-linejoin="round"/><rect x="9" y="14" width="6" height="6" rx="1" stroke="#FFB3D6" stroke-width="1.5"/><path d="M9 8h.01M15 8h.01" stroke="#F06292" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Ringkasan total keuanganmu</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Masuk</div>
+        <div class="stat-value green" id="d-masuk">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Keluar</div>
+        <div class="stat-value red" id="d-keluar">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sisa</div>
+        <div class="stat-value" id="d-sisa">Rp 0</div>
+      </div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-meta">
+        <span>Persentase Pengeluaran</span>
+        <span id="d-pct">0%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="d-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="section-head">Grafik Keuangan</div>
+
+    <div style="height:240px;margin-top:0.5rem">
+      <canvas id="chartUtama"></canvas>
+    </div>
+
+    <button class="btn-primary" onclick="location.href='index.html'" style="margin-top:1.5rem">+ Input Data Baru</button>
+  </div>
+</div>
+
+<script>
+if(localStorage.getItem('dark')==='1') document.body.classList.add('dark');
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('dark',document.body.classList.contains('dark')?'1':'0');}
+const fmt=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const data=JSON.parse(localStorage.getItem('data_keuangan')||'[]');
+let totalMasuk=0,totalKeluar=0;
+data.forEach(d=>{totalMasuk+=parseFloat(d.masuk)||0;totalKeluar+=parseFloat(d.total)||0;});
+const sisa=totalMasuk-totalKeluar;
+const pct=totalMasuk>0?Math.min(Math.round((totalKeluar/totalMasuk)*100),100):0;
+document.getElementById('d-masuk').textContent=fmt(totalMasuk);
+document.getElementById('d-keluar').textContent=fmt(totalKeluar);
+const sisaEl=document.getElementById('d-sisa');
+sisaEl.textContent=fmt(sisa);
+sisaEl.className='stat-value '+(sisa>=0?'green':'red');
+document.getElementById('d-pct').textContent=pct+'%';
+const bar=document.getElementById('d-bar');
+bar.style.width=pct+'%';
+if(pct>=100)bar.classList.add('over');
+new Chart(document.getElementById('chartUtama'),{type:'doughnut',data:{labels:['Pemasukan','Pengeluaran'],datasets:[{data:[totalMasuk,totalKeluar],backgroundColor:['#FFB3D6','#C2185B'],borderWidth:0,hoverOffset:4}]},options:{cutout:'70%',plugins:{legend:{position:'bottom',labels:{font:{size:12},padding:16}}}}});
+</script>
+</body>
+</html>
